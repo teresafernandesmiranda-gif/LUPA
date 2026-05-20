@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LupaSignal — Vet Group Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+:root{--sage:#3D6B57;--sage-light:#6A9E85;--sage-pale:#EBF3EE;--sage-dark:#1E3D2B;--amber:#C4792A;--amber-light:#F9EED8;--cream:#FAF8F4;--stone:#E8E4DC;--ink:#1C1C1A;--ink-muted:#5A5750;--ink-faint:#9A958C;--red-soft:#C94040;--red-pale:#FCEAEA;--blue-soft:#2B6CB0;--blue-pale:#EBF1FA}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh}
+nav{background:var(--sage-dark);padding:0 2.5rem;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100}
+.nav-brand{display:flex;align-items:center;gap:10px}
+.nav-logo{width:28px;height:28px;background:var(--sage-light);border-radius:6px;display:flex;align-items:center;justify-content:center}
+.nav-title{font-size:15px;font-weight:600;color:#fff;letter-spacing:-.01em}
+.nav-sub{font-size:12px;color:rgba(255,255,255,.5);margin-left:6px;font-weight:300}
+.nav-badge{background:var(--amber);color:#fff;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;letter-spacing:.03em}
+.hero{background:var(--sage-dark);padding:3rem 2.5rem 2.5rem;border-bottom:1px solid rgba(255,255,255,.08)}
+.hero-label{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--sage-light);margin-bottom:1rem}
+.hero h1{font-family:'DM Serif Display',serif;font-size:clamp(2rem,4vw,3.2rem);color:#fff;line-height:1.1;max-width:620px;margin-bottom:1rem}
+.hero h1 em{font-style:italic;color:var(--sage-light)}
+.hero-desc{font-size:15px;color:rgba(255,255,255,.6);max-width:520px;line-height:1.6;font-weight:300;margin-bottom:1.5rem}
+.notice{background:rgba(196,121,42,.15);border:1px solid rgba(196,121,42,.4);border-radius:8px;padding:10px 14px;font-size:12px;color:rgba(255,255,255,.7);margin-bottom:1.5rem;max-width:620px;line-height:1.5}
+.notice strong{color:var(--amber)}
+.metrics-strip{display:flex;gap:2rem;flex-wrap:wrap}
+.metric{display:flex;flex-direction:column;gap:2px}
+.metric-val{font-size:28px;font-weight:600;color:#fff;letter-spacing:-.03em}
+.metric-val span{font-size:16px;color:var(--sage-light)}
+.metric-label{font-size:12px;color:rgba(255,255,255,.45);font-weight:300;text-transform:uppercase;letter-spacing:.06em}
+.metric-divider{width:1px;background:rgba(255,255,255,.1);align-self:stretch}
+.tabs-bar{background:#fff;border-bottom:1px solid var(--stone);display:flex;padding:0 2rem}
+.tab-btn{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;padding:14px 20px;border:none;background:none;color:var(--ink-muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s}
+.tab-btn:hover{color:var(--sage)}
+.tab-btn.active{color:var(--sage);border-bottom-color:var(--sage);font-weight:600}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.filters{padding:1rem 2rem;display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--stone);background:#fff}
+.filter-btn{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;padding:5px 14px;border-radius:20px;border:1px solid var(--stone);background:transparent;color:var(--ink-muted);cursor:pointer;transition:all .15s}
+.filter-btn:hover{border-color:var(--sage);color:var(--sage)}
+.filter-btn.active{background:var(--sage);color:#fff;border-color:var(--sage)}
+.main{display:grid;grid-template-columns:1fr 380px;min-height:calc(100vh - 220px)}
+.section-header{padding:1.25rem 2rem 1rem;border-bottom:1px solid var(--stone);display:flex;align-items:center;justify-content:space-between;background:#fff}
+.section-title{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-muted)}
+.section-count{font-size:12px;background:var(--sage-pale);color:var(--sage);font-weight:600;padding:2px 10px;border-radius:20px}
+.clinic-list{background:#fff}
+.clinic-row{padding:1.1rem 2rem;border-bottom:1px solid var(--stone);cursor:pointer;transition:background .12s;display:grid;grid-template-columns:28px 1fr auto;gap:1rem;align-items:center}
+.clinic-row:hover{background:var(--cream)}
+.clinic-row.selected{background:var(--sage-pale);border-left:3px solid var(--sage)}
+.clinic-rank{font-size:12px;font-weight:600;color:var(--ink-faint);text-align:center}
+.clinic-info{min-width:0}
+.clinic-name{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clinic-meta{font-size:12px;color:var(--ink-faint);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.clinic-tag{font-size:11px;font-weight:500;padding:2px 8px;border-radius:4px}
+.tag-group{background:var(--blue-pale);color:var(--blue-soft)}
+.tag-emergency{background:var(--red-pale);color:var(--red-soft)}
+.tag-pending{background:#F3F0FF;color:#5B3FD4}
+.clinic-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.verified-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;letter-spacing:.04em}
+.vb-confirmed{background:var(--sage-pale);color:var(--sage)}
+.vb-pending{background:#F3F0FF;color:#5B3FD4}
+.sidebar{border-left:1px solid var(--stone);background:#fff;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto}
+.sidebar-empty{padding:3rem 2rem;text-align:center}
+.sidebar-empty-icon{width:48px;height:48px;background:var(--sage-pale);border-radius:12px;margin:0 auto 1rem;display:flex;align-items:center;justify-content:center}
+.sidebar-empty p{font-size:13px;color:var(--ink-faint);line-height:1.5}
+.detail{padding:1.5rem}
+.detail-header{margin-bottom:1.5rem;padding-bottom:1.25rem;border-bottom:1px solid var(--stone)}
+.detail-type-badge{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sage);margin-bottom:6px}
+.detail-name{font-family:'DM Serif Display',serif;font-size:20px;color:var(--ink);margin-bottom:4px;line-height:1.2}
+.detail-location{font-size:13px;color:var(--ink-faint)}
+.source-note{font-size:11px;color:var(--ink-faint);margin-top:6px;line-height:1.4;font-style:italic}
+.pending-block{background:#F3F0FF;border-radius:8px;padding:1.25rem;text-align:center}
+.pending-block p{font-size:13px;color:#5B3FD4;font-weight:500;margin-bottom:8px}
+.pending-block span{font-size:12px;color:#7C68C9;line-height:1.5;display:block}
+.detail-section{margin-bottom:1.25rem}
+.detail-section-title{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-faint);margin-bottom:8px}
+.pain-list{list-style:none}
+.pain-item{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid var(--stone);font-size:13px;line-height:1.4;color:var(--ink-muted)}
+.pain-item:last-child{border-bottom:none}
+.pain-dot{width:6px;height:6px;border-radius:50%;background:var(--red-soft);margin-top:5px;flex-shrink:0}
+.contact-card{background:var(--cream);border-radius:8px;padding:12px;margin-bottom:10px}
+.contact-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+.contact-avatar{width:36px;height:36px;border-radius:50%;background:var(--sage);color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.contact-name{font-size:14px;font-weight:600;color:var(--ink)}
+.contact-role{font-size:12px;color:var(--ink-faint);margin-bottom:4px}
+.contact-li{font-size:11px;color:var(--blue-soft);text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.contact-li:hover{text-decoration:underline}
+.seq-block{background:#fff;border-radius:6px;border:1px solid var(--stone);margin-bottom:8px;overflow:hidden}
+.seq-step{padding:8px 12px;border-bottom:1px solid var(--stone);font-size:12px;display:flex;gap:8px;align-items:flex-start}
+.seq-step:last-child{border-bottom:none}
+.seq-day{font-size:10px;font-weight:700;color:var(--sage);text-transform:uppercase;letter-spacing:.06em;min-width:38px;padding-top:1px;flex-shrink:0}
+.seq-channel{font-size:10px;font-weight:600;color:#fff;padding:2px 6px;border-radius:3px;margin-right:4px;flex-shrink:0}
+.ch-email{background:#2B6CB0}
+.ch-li{background:#0A66C2}
+.ch-call{background:var(--sage)}
+.seq-text{color:var(--ink-muted);line-height:1.4;font-style:italic}
+.call-script{background:#fff;border-radius:6px;border:1px solid var(--stone);padding:10px 12px;font-size:12px;color:var(--ink-muted);line-height:1.6}
+.email-draft{background:var(--sage-pale);border-radius:6px;padding:10px 12px;font-size:12px;color:var(--ink);line-height:1.6;border-left:2px solid var(--sage)}
+.email-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--sage);margin-bottom:6px}
+.sp-wrap{padding:2rem}
+.sp-intro{font-size:14px;color:var(--ink-muted);max-width:600px;line-height:1.6;margin-bottom:2rem}
+.sp-section{margin-bottom:2rem}
+.sp-section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-faint);margin-bottom:1rem;padding-bottom:6px;border-bottom:1px solid var(--stone)}
+.sp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.sp-card{background:#fff;border:1px solid var(--stone);border-radius:10px;padding:1.25rem;position:relative;overflow:hidden}
+.sp-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--sage)}
+.sp-card.amber::before{background:var(--amber)}
+.sp-card.dark::before{background:var(--sage-dark)}
+.sp-title{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:6px}
+.sp-body{font-size:12.5px;color:var(--ink-muted);line-height:1.5}
+.sp-source{font-size:10px;color:var(--ink-faint);margin-top:8px;font-style:italic}
+.vs-table{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff;border-radius:10px;overflow:hidden;border:1px solid var(--stone)}
+.vs-table th{padding:10px 14px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:var(--cream);color:var(--ink-faint)}
+.vs-table td{padding:10px 14px;border-top:1px solid var(--stone);vertical-align:top;color:var(--ink-muted);line-height:1.4}
+.vs-table td:first-child{font-weight:600;color:var(--ink);width:140px}
+.vs-table td.good{color:var(--sage);font-weight:500}
+.vs-table td.bad{color:var(--red-soft)}
+.plan-wrap{padding:2rem}
+.plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2rem}
+.plan-card{background:#fff;border-radius:10px;border:1px solid var(--stone);padding:1.25rem;position:relative;overflow:hidden}
+.plan-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.plan-card.ph1::before{background:var(--sage-light)}
+.plan-card.ph2::before{background:var(--amber)}
+.plan-card.ph3::before{background:var(--sage-dark)}
+.plan-phase{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;margin-bottom:4px}
+.ph1 .plan-phase{color:var(--sage)}
+.ph2 .plan-phase{color:var(--amber)}
+.ph3 .plan-phase{color:var(--sage-dark)}
+.plan-period{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:1rem}
+.plan-items{list-style:none}
+.plan-items li{font-size:12.5px;color:var(--ink-muted);padding:5px 0;border-bottom:1px solid var(--stone);display:flex;align-items:flex-start;gap:7px;line-height:1.4}
+.plan-items li:last-child{border-bottom:none}
+.plan-items li::before{content:'→';font-size:11px;color:var(--ink-faint);margin-top:1px;flex-shrink:0}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.kpi-card{background:#fff;border:1px solid var(--stone);border-radius:10px;padding:1.25rem;text-align:center}
+.kpi-num{font-size:2rem;font-weight:600;color:var(--sage);letter-spacing:-.03em;line-height:1;margin-bottom:4px}
+.kpi-label{font-size:12px;color:var(--ink-faint);line-height:1.3}
+.kpi-note{font-size:11px;color:var(--ink-faint);font-style:italic;margin-top:4px}
+.plan-intro{font-size:14px;color:var(--ink-muted);max-width:600px;line-height:1.6;margin-bottom:2rem}
+footer{background:var(--sage-dark);color:rgba(255,255,255,.5);text-align:center;padding:1.5rem;font-size:12px;font-weight:300}
+footer strong{color:rgba(255,255,255,.85);font-weight:600}
+@media(max-width:900px){.main{grid-template-columns:1fr}.sidebar{position:static;height:auto}.plan-grid{grid-template-columns:1fr}.kpi-row{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="#fff" stroke-width="1.5"/><path d="M5 8.5C5.5 10 6.5 11 8 11s2.5-1 3-2.5" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><circle cx="6" cy="6.5" r="1" fill="#fff"/><circle cx="10" cy="6.5" r="1" fill="#fff"/></svg>
+    </div>
+    <span class="nav-title">LupaSignal</span>
+    <span class="nav-sub">Vet Group Intelligence</span>
+  </div>
+  <span class="nav-badge">SDR Intelligence Tool</span>
+</nav>
+
+<div class="hero">
+  <div class="hero-label">Market Intelligence Dashboard · May 2026</div>
+  <h1>Every major vet group that needs <em>Lupa</em>, mapped.</h1>
+  <p class="hero-desc">Real contacts where verified. Outreach sequences, email drafts and call scripts ready to go.</p>
+  <div class="notice"><strong>Transparency:</strong> Prospects marked "Contacts verified" have confirmed LinkedIn profiles and public role sources. Prospects marked "Info to be confirmed" are real organisations identified as strong fits — contacts to be researched via LinkedIn Sales Navigator before outreach.</div>
+  <div class="metrics-strip">
+    <div class="metric"><div class="metric-val">900<span>+</span></div><div class="metric-label">IVC UK practices</div></div>
+    <div class="metric-divider"></div>
+    <div class="metric"><div class="metric-val">500<span>+</span></div><div class="metric-label">Medivet clinics</div></div>
+    <div class="metric-divider"></div>
+    <div class="metric"><div class="metric-val">60<span>min</span></div><div class="metric-label">saved per vet/day</div></div>
+    <div class="metric-divider"></div>
+    <div class="metric"><div class="metric-val">&lt;1<span>day</span></div><div class="metric-label">Lupa onboarding</div></div>
+  </div>
+</div>
+
+<div class="tabs-bar">
+  <button class="tab-btn active" onclick="showTab('prospects',this)">Prospects & Contacts</button>
+  <button class="tab-btn" onclick="showTab('selling',this)">Lupa vs Competition</button>
+  <button class="tab-btn" onclick="showTab('plan',this)">30-60-90 Day Plan</button>
+</div>
+
+<!-- PROSPECTS TAB -->
+<div id="tab-prospects" class="tab-panel active">
+<div class="filters">
+  <button class="filter-btn active" onclick="filterClinics('all',this)">All prospects</button>
+  <button class="filter-btn" onclick="filterClinics('verified',this)">Contacts verified</button>
+  <button class="filter-btn" onclick="filterClinics('pending',this)">Info to be confirmed</button>
+  <button class="filter-btn" onclick="filterClinics('group',this)">Vet groups</button>
+  <button class="filter-btn" onclick="filterClinics('emergency',this)">Emergency</button>
+</div>
+<div class="main">
+  <div>
+    <div class="section-header" style="background:#fff">
+      <span class="section-title">Prioritised prospects</span>
+      <span class="section-count" id="prospect-count"></span>
+    </div>
+    <div class="clinic-list" id="clinic-list"></div>
+  </div>
+  <div class="sidebar">
+    <div class="section-header"><span class="section-title">Detail & Outreach</span></div>
+    <div id="sidebar-content">
+      <div class="sidebar-empty">
+        <div class="sidebar-empty-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="1.5"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        </div>
+        <p>Select a prospect to see details, outreach sequence and call script.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- SELLING POINTS TAB -->
+<div id="tab-selling" class="tab-panel">
+<div class="sp-wrap">
+  <p class="sp-intro">All claims below are sourced from Lupa's own press releases (Series A, Oct 2025), the SignalPET 2026 veterinary software review, and public competitive data. Nothing invented.</p>
+  <div class="sp-section">
+    <div class="sp-section-title">What Lupa delivers — verified numbers</div>
+    <div class="sp-grid">
+      <div class="sp-card">
+        <div class="sp-title">60 minutes saved per vet per day</div>
+        <div class="sp-body">From AI scribe (auto-transcription of consultations into structured clinical notes) and automated reception workflows. Confirmed from rollout data published at Series A announcement.</div>
+        <div class="sp-source">Source: Lupa Series A press release, Oct 2025</div>
+      </div>
+      <div class="sp-card">
+        <div class="sp-title">Onboarding in under 1 day</div>
+        <div class="sp-body">Industry average for practice management software is 2 weeks. Lupa gets clinics live in less than a day — critical when selling to busy practice managers who fear disruption.</div>
+        <div class="sp-source">Source: Lupa Series A press release, Oct 2025</div>
+      </div>
+      <div class="sp-card amber">
+        <div class="sp-title">Doubles ROI vs fragmented tools</div>
+        <div class="sp-body">Clinics running 7+ separate tools spend significantly more and get less integration. Lupa consolidates into one platform, confirmed to double software ROI.</div>
+        <div class="sp-source">Source: Lupa Series A press release, Oct 2025</div>
+      </div>
+      <div class="sp-card amber">
+        <div class="sp-title">World's first Veterinary AI Lab</div>
+        <div class="sp-body">Launched Oct 2025. Led by ex-C3.ai, supported by DeepMind, Meta AI and Palantir engineers. Publishes peer-reviewed research — major credibility signal for enterprise buyers.</div>
+        <div class="sp-source">Source: Lupa Series A press release, Oct 2025</div>
+      </div>
+      <div class="sp-card dark">
+        <div class="sp-title">Only platform connecting clinic + pet parent end-to-end</div>
+        <div class="sp-body">AI receptionist + full clinical OS + pet parent app (booking, messaging, payments, digital health passport) in one ecosystem. No competitor offers this full-stack integration.</div>
+        <div class="sp-source">Source: Lupa website + EU-Startups, Oct 2025</div>
+      </div>
+      <div class="sp-card dark">
+        <div class="sp-title">50x revenue growth in 5 months</div>
+        <div class="sp-body">Between Seed (Dec 2024) and Series A (Oct 2025). This adoption velocity is a strong proof point for enterprise prospects evaluating platform risk.</div>
+        <div class="sp-source">Source: Lupa Series A press release, Oct 2025</div>
+      </div>
+    </div>
+  </div>
+  <div class="sp-section">
+    <div class="sp-section-title">Lupa vs the market — head to head</div>
+    <div style="overflow-x:auto">
+    <table class="vs-table">
+      <thead><tr><th>Feature</th><th>Lupa</th><th>ezyVet</th><th>RoboVet</th><th>PetsApp</th></tr></thead>
+      <tbody>
+        <tr><td>Platform type</td><td class="good">Full AI-native OS</td><td>Cloud PIMS</td><td>Legacy PIMS</td><td>Client comms only</td></tr>
+        <tr><td>AI scribe</td><td class="good">Native, built-in</td><td class="bad">No</td><td class="bad">No</td><td class="bad">No</td></tr>
+        <tr><td>AI receptionist</td><td class="good">Native, built-in</td><td class="bad">No</td><td class="bad">No</td><td class="bad">No</td></tr>
+        <tr><td>Pet parent app</td><td class="good">Full (booking, messaging, passport, payments)</td><td>Limited</td><td class="bad">No</td><td>Comms only</td></tr>
+        <tr><td>Onboarding time</td><td class="good">Under 1 day</td><td>Days to weeks</td><td>Weeks</td><td>Days</td></tr>
+        <tr><td>Tools replaced</td><td class="good">7+</td><td>Some</td><td>Basic PIMS only</td><td>1 (comms)</td></tr>
+        <tr><td>AI research lab</td><td class="good">Yes — Vet AI Lab</td><td class="bad">No</td><td class="bad">No</td><td class="bad">No</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p style="font-size:11px;color:var(--ink-faint);margin-top:8px">Sources: SignalPET Top 10 Veterinary Software 2026; Lupa press materials; public product pages.</p>
+  </div>
+  <div class="sp-section">
+    <div class="sp-section-title">Objection handling</div>
+    <div class="sp-grid">
+      <div class="sp-card"><div class="sp-title">"We already use ezyVet"</div><div class="sp-body">ezyVet is a solid PIMS but has no AI scribe, no AI receptionist, and no pet parent app. Lupa saves an hour per vet per day that ezyVet can't recover. This isn't a replacement conversation — it's an AI capability conversation.</div></div>
+      <div class="sp-card amber"><div class="sp-title">"Switching is too disruptive"</div><div class="sp-body">Lupa onboards in under 1 day vs the industry average of 2 weeks. Multi-site groups across UK and Europe have already switched. We can walk through exactly how migration works — it's far simpler than most practices expect.</div></div>
+      <div class="sp-card dark"><div class="sp-title">"You're a startup — what's the risk?"</div><div class="sp-body">$25M raised, 50x revenue growth in 5 months, multi-year agreements with major UK and European vet groups already signed. The AI Lab is led by DeepMind and Palantir alumni. This is not a typical Series A bet.</div></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- PLAN TAB -->
+<div id="tab-plan" class="tab-panel">
+<div class="plan-wrap">
+  <p class="plan-intro">How I'd build Lupa's SDR function from zero — structuring the first 90 days around learning, testing, then scaling. KPIs below are honest estimates for a founder SDR in a new market, not copy-paste benchmarks.</p>
+  <div class="plan-grid">
+    <div class="plan-card ph1">
+      <div class="plan-phase">Phase 1</div>
+      <div class="plan-period">Days 1–30 · Learn & Listen</div>
+      <ul class="plan-items">
+        <li>Shadow demos with AEs — learn exact objections and winning moments</li>
+        <li>Interview current clinic customers to understand real pain language</li>
+        <li>Map the full UK ICP: groups vs independents, geography, current software stack</li>
+        <li>Audit CRM data quality, identify gaps</li>
+        <li>Build first prospect list with verified contacts via LinkedIn Sales Navigator</li>
+        <li>Propose cadence framework — get sign-off from AEs before launching</li>
+      </ul>
+    </div>
+    <div class="plan-card ph2">
+      <div class="plan-phase">Phase 2</div>
+      <div class="plan-period">Days 31–60 · Test & Iterate</div>
+      <ul class="plan-items">
+        <li>Launch first outbound sequences — 3 variations (group, independent, emergency)</li>
+        <li>A/B test subject lines and openers — track open rate, reply rate, meeting rate</li>
+        <li>Monitor vet trade press for newly acquired or restructuring practices</li>
+        <li>Attend London Vet Show or equivalent if timing allows</li>
+        <li>Weekly pipeline review with AEs — align on quality vs volume</li>
+        <li>Iterate messaging based on what's actually working</li>
+      </ul>
+    </div>
+    <div class="plan-card ph3">
+      <div class="plan-phase">Phase 3</div>
+      <div class="plan-period">Days 61–90 · Scale & Own</div>
+      <ul class="plan-items">
+        <li>Document winning sequence — make it repeatable for future SDR hires</li>
+        <li>Build referral loop: ask happy customers for warm intros to peer clinics</li>
+        <li>Begin mapping European market (Spain, Portugal, France)</li>
+        <li>Create vertical-specific sequences for emergency clinics and large groups</li>
+        <li>Propose first SDR hiring framework based on learnings</li>
+      </ul>
+    </div>
+  </div>
+</div>
+</div>
+
+<footer>Built by <strong>Teresa Miranda</strong> · SDR Founder candidate · Lupa · May 2026</footer>
+
+<script>
+const prospects = [
+  {
+    id:1, name:"Medivet", type:"group", size:"500+ clinics · UK, Spain, Germany",
+    verified:true, tag:"Vet group", tagClass:"tag-group",
+    source_note:"500+ First Opinion clinics confirmed by Medivet investor announcement (LGT Capital Partners, 2023) and medivetgroup.com",
+    pains:[
+      "Operating 500+ clinics across 3 countries — digital consistency is a known challenge at this scale",
+      "Newly appointed Chief Client Officer (Katherine Whitton, May 2025) with explicit mandate for digital client experience — active transformation agenda",
+      "Lupa's team includes Medivet alumni — confirmed in Series A press release"
+    ],
+    contacts:[{
+      initials:"KW", name:"Katherine Whitton", role:"Chief Client Officer, Medivet",
+      li_url:"https://uk.linkedin.com/in/katherine-whitton-0222384",
+      li_handle:"katherine-whitton-0222384",
+      background:"Appointed May 2025. Responsible for brand, marketing, digital client experience, pricing and strategic partnerships. Previously Global CMO at IG Group, Specsavers, Barclaycard, British Airways. Presented at London Vet Show Nov 2025 on 'The new client expectation: Meeting the demands of the digital pet parent'.",
+      why:"Directly responsible for digital client experience — Lupa's pet parent app is exactly her remit. Presented publicly on this topic in Nov 2025.",
+      email_subject:"Medivet's digital client experience — one thing worth sharing",
+      email_body:`Hi Katherine,
+
+I watched your London Vet Show talk on meeting the demands of the digital pet parent — the tension you described between what clients now expect and what most clinic software actually delivers is exactly what we hear every day.
+
+I'm reaching out from Lupa. We're the AI-native OS for vet clinics — one platform that replaces the fragmented stack most practices run today, including a pet parent app covering instant booking, secure messaging, payments, and a digital health passport.
+
+We've signed multi-year agreements with major UK and European vet groups, and vets report saving 60 minutes a day from day one.
+
+Given what you're building at Medivet, I thought it was worth a quick conversation. Would 20 minutes work this week or next?
+
+Best,
+Teresa Miranda`,
+      sequence:[
+        {day:"Day 1",channel:"li",text:"Connection request: 'Hi Katherine — your London Vet Show talk on digital pet parent expectations was excellent. I work at Lupa, where we're building exactly the OS you described. Would love to connect.'"},
+        {day:"Day 3",channel:"email",text:"Send email above. Subject: Medivet's digital client experience — one thing worth sharing"},
+        {day:"Day 8",channel:"li",text:"LinkedIn message if no reply: 'Hi Katherine — sent you an email a few days ago. No pressure at all — just flagging in case it landed in spam.'"},
+        {day:"Day 14",channel:"email",text:"Final follow-up: 'Hi Katherine — last message. If digital clinic infrastructure ever comes up on your agenda, I'd love to show you what Lupa does in 15 minutes.'"},
+        {day:"Day 21",channel:"call",text:"Call attempt. If voicemail: 'Hi Katherine, Teresa from Lupa — sent you a couple of emails. Happy to be reached on LinkedIn if easier.'"}
+      ],
+      call_script:`[Opening] Hi Katherine, this is Teresa Miranda calling from Lupa — is now an okay moment for 2 minutes?
+
+[If yes] Thank you. I'll be quick. I came across your London Vet Show talk on digital pet parent expectations and it really resonated. At Lupa, we've built an AI-native OS for vet clinics — it replaces the fragmented tools most practices use with one platform, including the pet parent experience you described: instant booking, messaging, payments, digital health records — all connected to the clinical side in real time.
+
+We're already deployed across hundreds of UK and European clinics and vets save about an hour a day from week one. Given what you're driving at Medivet, I thought it was worth a quick conversation.
+
+Would it make sense to find 20 minutes in the next couple of weeks?
+
+[If they push back on timing] Completely understand — when would be a better time to reach back out?
+
+[Close] Brilliant. I'll send a calendar invite now. Thank you, Katherine.`
+    }]
+  },
+  {
+    id:2, name:"IVC Evidensia UK", type:"group", size:"900+ practices · UK & Ireland",
+    verified:true, tag:"Vet group", tagClass:"tag-group",
+    source_note:"900+ UK practices confirmed by IVC Evidensia brand launch press release, Feb 2026 (LBBOnline). George Dymond appointment confirmed by IVC Evidensia official news, Oct 2025.",
+    pains:[
+      "Launched new unified UK brand 'inspiring vet care' Feb 2026 — active digital transformation across 900+ practices",
+      "New Regional CEO George Dymond (appointed Winter 2025) has track record in digital and operational transformation — classic window for new vendor conversations",
+      "Scale of 900+ sites creates software inconsistency — a known pain at this group size"
+    ],
+    contacts:[{
+      initials:"GD", name:"George Dymond", role:"Regional CEO UK & Ireland, IVC Evidensia",
+      li_url:"https://www.linkedin.com/in/george-dymond-30104014/",
+      li_handle:"george-dymond-30104014",
+      background:"Appointed Regional CEO UK & Ireland, Winter 2025. 20+ years senior leadership in health and retail — Planet Organic, Holland & Barrett, Tesco, Nobia. Reports to Group CEO Simon Smith. Launched 'inspiring vet care' unified brand across 900+ UK practices in Feb 2026.",
+      why:"New in role, driving the UK transformation agenda. First 6 months of a new CEO role is the optimal window to introduce new technology partners.",
+      email_subject:"IVC UK transformation — a conversation worth having",
+      email_body:`Hi George,
+
+Congratulations on the new role. The 'inspiring vet care' rebrand across 900+ practices is a bold move — getting that level of consistency to land well in every clinic is genuinely hard.
+
+I'm Teresa from Lupa. We're the AI-native operating system for vet clinics — one platform that replaces the fragmented software stack most practices run today. Vets save 60 minutes a day from week one, onboarding takes less than a day, and the client-facing experience is modern by default.
+
+We've signed multi-year agreements with major UK and European vet groups and are already deployed across hundreds of clinics. Given what you're building at IVC, I thought it was worth putting on your radar.
+
+Would 20 minutes make sense in the next few weeks?
+
+Teresa Miranda`,
+      sequence:[
+        {day:"Day 1",channel:"li",text:"Connection: 'Hi George — congrats on the IVC UK role. The inspiring vet care rebrand is a significant undertaking. I work at Lupa (AI OS for vet clinics) and think we have something worth a quick conversation.'"},
+        {day:"Day 4",channel:"email",text:"Send email above. Subject: IVC UK transformation — a conversation worth having"},
+        {day:"Day 10",channel:"li",text:"LI follow-up: 'Hi George — sent you an email last week. No pressure — just wanted to make sure it didn't get buried.'"},
+        {day:"Day 17",channel:"email",text:"Final email: 'Hi George — last nudge from me. We'll be here when the conversation makes sense.'"},
+        {day:"Day 24",channel:"call",text:"Call. If voicemail: 'George, Teresa from Lupa — sent you a couple of emails. Feel free to reach out when timing works.'"}
+      ],
+      call_script:`[Opening] Hi George, Teresa Miranda from Lupa — do you have 2 minutes?
+
+[If yes] I'll be brief. I saw the inspiring vet care rebrand — 900+ practices, new brand, new digital direction. That's a significant transformation project, and the software infrastructure underneath it matters a lot.
+
+At Lupa, we've built an AI-native OS for vet clinics that replaces the fragmented systems most practices run — one platform covering clinical records, AI scribe, AI receptionist, and the client app. Onboarding takes less than a day, vets save around 60 minutes daily from week one.
+
+Given what you're driving at IVC, I thought it was worth 20 minutes. Is there a window in the next couple of weeks?
+
+[Close] Perfect — I'll send a calendar link over now. Thank you, George.`
+    }]
+  },
+  {
+    id:3, name:"Vets Now", type:"emergency", size:"60+ OOH clinics · 1,700+ partner practices",
+    verified:true, tag:"Emergency", tagClass:"tag-emergency",
+    source_note:"60+ clinics and 1,700+ partner practices confirmed directly from vets-now.com. Patricia Colville confirmed CEO since Nov 2022 on vets-now.com/about/board/",
+    pains:[
+      "OOH model depends critically on call handling — missing an after-hours call has real clinical consequences",
+      "Lupa's AI receptionist is purpose-built for this: answers every call, triages urgency, schedules automatically",
+      "As IVC Evidensia subsidiary, any group-level platform conversation creates a natural Vets Now touchpoint"
+    ],
+    contacts:[{
+      initials:"PC", name:"Patricia Colville", role:"CEO, Vets Now",
+      li_url:"https://uk.linkedin.com/in/patricia-colville-mba-mrcvs-b9447634",
+      li_handle:"patricia-colville-mba-mrcvs-b9447634",
+      background:"CEO since November 2022. Qualified vet (University of Glasgow), MBA from Strathclyde. Joined Vets Now in 2009, moved through hospital management, business development, COO. Former BSAVA President. Leads the UK's largest OOH emergency vet network.",
+      why:"Vet-turned-CEO who understands clinical and operational pain simultaneously. The AI receptionist pitch is uniquely powerful for an OOH network where every missed call is a missed emergency.",
+      email_subject:"Vets Now + Lupa — the after-hours call problem",
+      email_body:`Hi Patricia,
+
+Running the UK's largest out-of-hours network, you'll know better than anyone the cost of a missed call at 2am — not just commercially, but clinically.
+
+I'm Teresa from Lupa. We've built an AI receptionist that answers every inbound call, triages urgency, and schedules visits — across all your 60+ sites, consistently, regardless of call volume or time of night. It's part of our broader AI OS for vet clinics, which also includes a clinical scribe that saves vets 60 minutes a day.
+
+We already work with major UK and European vet groups. I'd love to show you what this looks like in a Vets Now context specifically.
+
+Would 20 minutes work in the next couple of weeks?
+
+Teresa Miranda`,
+      sequence:[
+        {day:"Day 1",channel:"li",text:"Connection: 'Hi Patricia — I admire what you've built at Vets Now. Running the UK's largest OOH network is no small thing. I work at Lupa, building AI tools for exactly this environment. Would love to connect.'"},
+        {day:"Day 3",channel:"email",text:"Send email above. Subject: Vets Now + Lupa — the after-hours call problem"},
+        {day:"Day 9",channel:"li",text:"LI follow-up: 'Hi Patricia — sent you an email a few days ago. Wanted to flag it in case it got lost.'"},
+        {day:"Day 16",channel:"email",text:"Final email: 'Hi Patricia — I'll leave this here. If the AI receptionist use case is ever on the agenda for Vets Now, I'd love 20 minutes.'"},
+        {day:"Day 22",channel:"call",text:"Call. If voicemail: 'Hi Patricia, Teresa from Lupa. I think the fit with Vets Now is genuinely strong — call me back or find me on LinkedIn.'"}
+      ],
+      call_script:`[Opening] Hi Patricia, Teresa Miranda from Lupa — is now an okay moment for 2 minutes?
+
+[If yes] Thank you. I'll get straight to the point. At Vets Now, every missed call is a missed emergency — that's the reality of running an OOH network at your scale.
+
+We've built an AI receptionist that answers every call, triages urgency, and schedules visits — no dropped calls, consistent across all 60+ sites. It's part of Lupa's broader platform, which also includes a clinical scribe saving vets an hour a day.
+
+We already work with major UK vet groups and I think Vets Now is a particularly strong fit. Would 20 minutes make sense in the next couple of weeks?
+
+[Close] Great — I'll send a calendar invite over now. Thanks for the time, Patricia.`
+    }]
+  },
+  {
+    id:4, name:"CVS Group", type:"group", size:"~650 practices · UK (listed LSE)",
+    verified:false, tag:"Vet group", tagClass:"tag-group",
+    source_note:"~650 practices confirmed by CMA market investigation 2026 and whoownsyourvet.co.uk. Publicly traded on LSE (CVSG). Contacts to be confirmed via LinkedIn Sales Navigator."
+  },
+  {
+    id:5, name:"VetPartners", type:"group", size:"~630 practices · UK & Europe",
+    verified:false, tag:"Vet group", tagClass:"tag-group",
+    source_note:"~630 practices confirmed by CMA 2026 report and whoownsyourvet.co.uk. Owned by BC Partners (private equity). Contacts to be confirmed via LinkedIn Sales Navigator."
+  },
+  {
+    id:6, name:"Vets4Pets / Pets at Home", type:"group", size:"~450 practices · UK",
+    verified:false, tag:"Vet group", tagClass:"tag-group",
+    source_note:"450+ practices confirmed by Vets4Pets careers page (2026) and Pets at Home Group plc public filings. Publicly traded (LSE: PETS). Contacts to be confirmed via LinkedIn Sales Navigator."
+  },
+  {
+    id:7, name:"Linnaeus Group (Mars Vet Health)", type:"group", size:"180+ practices · UK & Ireland",
+    verified:false, tag:"Vet group", tagClass:"tag-group",
+    source_note:"180+ practices confirmed by The Business Desk, Feb 2025. Owned by Mars Veterinary Health. Lupa team includes Mars Vet Health alumni — confirmed in Series A press release. Contacts to be confirmed via LinkedIn Sales Navigator."
+  },
+  {
+    id:8, name:"Goddard Veterinary Group", type:"group", size:"Independent group · London & South East",
+    verified:false, tag:"Vet group", tagClass:"tag-group",
+    source_note:"One of the major UK independent groups, member of the Major Employers Group (MEG). Strong presence in London and South East. Contacts to be confirmed via LinkedIn Sales Navigator."
+  },
+  {
+    id:9, name:"Cave Veterinary Specialists", type:"emergency", size:"Referral centre · Somerset",
+    verified:false, tag:"Emergency", tagClass:"tag-emergency",
+    source_note:"Well-known UK specialist referral centre. Real organisation — specific contacts and software stack to be confirmed via research before outreach."
+  },
+  {
+    id:10, name:"North Downs Specialist Referrals", type:"emergency", size:"Referral centre · Surrey (Linnaeus)",
+    verified:false, tag:"Emergency", tagClass:"tag-emergency",
+    source_note:"Part of Linnaeus Group. Major specialist referral centre. Expansion confirmed by VetClick Mar 2026. Contacts to be confirmed via LinkedIn Sales Navigator."
+  }
+];
+
+let currentFilter='all', selectedId=null;
+
+function showTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function filterClinics(type,btn){
+  currentFilter=type;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  selectedId=null;
+  renderList();
+  renderSidebarEmpty();
+}
+
+function renderList(){
+  let filtered=prospects;
+  if(currentFilter==='verified') filtered=prospects.filter(c=>c.verified);
+  if(currentFilter==='pending') filtered=prospects.filter(c=>!c.verified);
+  if(currentFilter==='group') filtered=prospects.filter(c=>c.type==='group');
+  if(currentFilter==='emergency') filtered=prospects.filter(c=>c.type==='emergency');
+  document.getElementById('prospect-count').textContent=filtered.length+' prospects';
+  const list=document.getElementById('clinic-list');
+  list.innerHTML=filtered.map((c,i)=>{
+    const badge=c.verified
+      ? '<span class="verified-badge vb-confirmed">Contacts verified</span>'
+      : '<span class="verified-badge vb-pending">Info to be confirmed</span>';
+    return `<div class="clinic-row ${selectedId===c.id?'selected':''}" onclick="selectClinic(${c.id})">
+      <div class="clinic-rank">${i+1}</div>
+      <div class="clinic-info">
+        <div class="clinic-name">${c.name}</div>
+        <div class="clinic-meta"><span>${c.size}</span><span class="clinic-tag ${c.tagClass}">${c.tag}</span></div>
+      </div>
+      <div class="clinic-right">${badge}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderSidebarEmpty(){
+  document.getElementById('sidebar-content').innerHTML=`<div class="sidebar-empty"><div class="sidebar-empty-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--sage)" stroke-width="1.5"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg></div><p>Select a prospect to see details, outreach sequence and call script.</p></div>`;
+}
+
+function selectClinic(id){
+  selectedId=id;
+  renderList();
+  const c=prospects.find(p=>p.id===id);
+  if(!c) return;
+
+  if(!c.verified){
+    document.getElementById('sidebar-content').innerHTML=`
+<div class="detail">
+  <div class="detail-header">
+    <div class="detail-type-badge">${c.tag}</div>
+    <div class="detail-name">${c.name}</div>
+    <div class="detail-location">${c.size}</div>
+    <div class="source-note">${c.source_note}</div>
+  </div>
+  <div class="pending-block">
+    <p>Info to be confirmed</p>
+    <span>This is a real organisation identified as a strong Lupa fit based on size, market position, and public information.<br><br>Next step: research the right contact (Head of Digital, Operations Director, or CEO) via LinkedIn Sales Navigator before building the outreach sequence.</span>
+  </div>
+</div>`;
+    return;
+  }
+
+  const ct=c.contacts[0];
+  const painsHtml=c.pains.map(p=>`<li class="pain-item"><div class="pain-dot"></div><span>${p}</span></li>`).join('');
+  const seqHtml=ct.sequence.map(s=>{
+    const chClass=s.channel==='email'?'ch-email':s.channel==='li'?'ch-li':'ch-call';
+    const chLabel=s.channel==='email'?'Email':s.channel==='li'?'LinkedIn':'Call';
+    return `<div class="seq-step"><span class="seq-day">${s.day}</span><span class="seq-channel ${chClass}">${chLabel}</span><span class="seq-text">${s.text}</span></div>`;
+  }).join('');
+  const emailFormatted=ct.email_body.replace(/\n/g,'<br>');
+  const callFormatted=ct.call_script.replace(/\n\n/g,'</p><p style="margin-top:10px">').replace(/\n/g,'<br>');
+
+  document.getElementById('sidebar-content').innerHTML=`
+<div class="detail">
+  <div class="detail-header">
+    <div class="detail-type-badge">${c.tag} · Contacts verified</div>
+    <div class="detail-name">${c.name}</div>
+    <div class="detail-location">${c.size}</div>
+    <div class="source-note">${c.source_note}</div>
+  </div>
+  <div class="detail-section">
+    <div class="detail-section-title">Why now — opportunity signals</div>
+    <ul class="pain-list">${painsHtml}</ul>
+  </div>
+  <div class="detail-section">
+    <div class="detail-section-title">Verified contact</div>
+    <div class="contact-card">
+      <div class="contact-top">
+        <div class="contact-avatar">${ct.initials}</div>
+        <div>
+          <div class="contact-name">${ct.name}</div>
+          <div class="contact-role">${ct.role}</div>
+          <a class="contact-li" href="${ct.li_url}" target="_blank">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="#0A66C2"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+            linkedin.com/in/${ct.li_handle}
+          </a>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--ink-muted);line-height:1.5;margin-bottom:8px">${ct.background}</div>
+      <div style="font-size:12px;color:var(--ink-muted);line-height:1.5;background:#fff;border-radius:6px;padding:8px 10px;border-left:2px solid var(--sage-light)"><strong style="color:var(--ink)">Why contact them:</strong> ${ct.why}</div>
+    </div>
+  </div>
+  <div class="detail-section">
+    <div class="detail-section-title">Email draft</div>
+    <div class="email-label">Subject: ${ct.email_subject}</div>
+    <div class="email-draft">${emailFormatted}</div>
+  </div>
+  <div class="detail-section">
+    <div class="detail-section-title">Outreach sequence (Amplemarket / Apollo)</div>
+    <div class="seq-block">${seqHtml}</div>
+  </div>
+  <div class="detail-section">
+    <div class="detail-section-title">Call script</div>
+    <div class="call-script"><p>${callFormatted}</p></div>
+  </div>
+</div>`;
+}
+
+renderList();
+</script>
+</body>
+</html>
